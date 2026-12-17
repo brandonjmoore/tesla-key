@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tesla Authorization Code</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;max-width:640px;margin:3rem auto;padding:0 1rem;color:#222}
+#code{font-family:ui-monospace,Menlo,monospace;font-size:1rem;word-break:break-all;background:#f3f3f3;border:1px solid #ccc;border-radius:8px;padding:1rem;margin:1rem 0;min-height:1.5rem}
+button{font-size:1rem;padding:.6rem 1.2rem;border-radius:8px;border:0;background:#111;color:#fff;cursor:pointer}
+.err{color:#b00020}
+.muted{color:#666;font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>Tesla Authorization</h1>
+<div id="status"></div>
+<div id="codeBox" hidden>
+  <p>Copy this code and paste it back to your assistant:</p>
+  <div id="code"></div>
+  <button id="copy" type="button">Copy code</button>
+  <span id="copied" class="muted"></span>
+</div>
+<p id="stateLine" class="muted"></p>
+<script>
+(function () {
+  var p = new URLSearchParams(window.location.search);
+  var code = p.get("code"), state = p.get("state"), error = p.get("error"), desc = p.get("error_description");
+  var status = document.getElementById("status");
+  if (error) {
+    status.innerHTML = '<p class="err">Authorization failed: ' + escapeHtml(error) + (desc ? " (" + escapeHtml(desc) + ")" : "") + '</p>';
+  } else if (code) {
+    document.getElementById("codeBox").hidden = false;
+    document.getElementById("code").textContent = code;
+  } else {
+    status.innerHTML = '<p class="muted">No authorization code found in this page\'s address.</p>';
+  }
+  if (state) document.getElementById("stateLine").textContent = "state: " + state;
+  var btn = document.getElementById("copy");
+  btn.addEventListener("click", function () {
+    var done = function () { document.getElementById("copied").textContent = "Copied!"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var t = document.createElement("textarea");
+      t.value = code; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(t);
+    }
+  });
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+})();
+</script>
+</body>
+</html>
